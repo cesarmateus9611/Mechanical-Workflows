@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENA - Advanced Mechanical Workflows Practice</title>
+    <style>
+        :root {
+            --sena-green: #39a900;
+            --sena-dark-blue: #002235;
+            --sena-blue: #00324d;
+            --primary-gradient: linear-gradient(135deg, #00324d 0%, #0284c7 100%);
+            --accent-purple: #8b5cf6;
+            --accent-orange: #f97316;
+            --accent-teal: #14b8a6;
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --panel-bg: #334155;
+            --text-light: #f8fafc;
+            --border-color: #475569;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--primary-gradient);
+            padding: 1.8rem 1rem;
+            text-align: center;
+            border-bottom: 5px solid var(--sena-green);
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5);
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            color: #38bdf8;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: 0.4rem;
+        }
+
+        main {
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .selector-area {
+            background-color: var(--card-bg);
+            padding: 1.2rem;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .selector-area label {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #f1f5f9;
+        }
+
+        select {
+            padding: 0.75rem 1.2rem;
+            font-size: 1rem;
+            border-radius: 10px;
+            border: 2px solid var(--accent-teal);
+            background-color: var(--sena-dark-blue);
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        select:hover {
+            border-color: var(--sena-green);
+        }
+
+        .instructions {
+            background: linear-gradient(90deg, #1e1b4b 0%, #312e81 100%);
+            border-left: 6px solid var(--accent-purple);
+            padding: 1.2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            font-size: 1rem;
+            line-height: 1.5;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .game-board {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .panel h2 {
+            font-size: 1.3rem;
+            margin-bottom: 1.2rem;
+            color: #38bdf8;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .slot-container, .draggable-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            min-height: 420px;
+        }
+
+        .slot {
+            display: flex;
+            align-items: center;
+            background: var(--sena-dark-blue);
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 0.5rem;
+            min-height: 65px;
+            transition: all 0.2s;
+        }
+
+        .slot.drag-over {
+            background-color: #064e3b;
+            border-color: var(--sena-green);
+            transform: scale(1.01);
+        }
+
+        .ordinal-badge {
+            background: linear-gradient(135deg, var(--accent-purple), var(--sena-blue));
+            color: white;
+            font-weight: 800;
+            padding: 0.6rem;
+            border-radius: 8px;
+            min-width: 65px;
+            text-align: center;
+            font-size: 0.95rem;
+            margin-right: 0.8rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+        }
+
+        .card {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            border: 2px solid var(--accent-teal);
+            color: var(--text-light);
+            padding: 0.9rem 1.1rem;
+            border-radius: 10px;
+            cursor: grab;
+            font-weight: 600;
+            font-size: 0.92rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            user-select: none;
+            transition: all 0.2s ease-in-out;
+            width: 100%;
+        }
+
+        .card:hover {
+            border-color: var(--sena-green);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(57, 169, 0, 0.3);
+        }
+
+        .card.dragging {
+            opacity: 0.4;
+            cursor: grabbing;
+        }
+
+        .controls {
+            margin-top: 2rem;
+            display: flex;
+            justify-content: center;
+            gap: 1.2rem;
+        }
+
+        button {
+            padding: 0.9rem 2.2rem;
+            font-size: 1.05rem;
+            font-weight: 800;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-check {
+            background: linear-gradient(135deg, #10b981 0%, var(--sena-green) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+            color: white;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            filter: brightness(1.1);
+        }
+
+        .feedback {
+            margin-top: 1.5rem;
+            padding: 1.2rem;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.15rem;
+            display: none;
+        }
+
+        .feedback.correct {
+            display: block;
+            background-color: #064e3b;
+            color: #6ee7b7;
+            border: 2px solid #10b981;
+        }
+
+        .feedback.incorrect {
+            display: block;
+            background-color: #7f1d1d;
+            color: #fca5a5;
+            border: 2px solid #ef4444;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.2rem;
+            font-size: 0.9rem;
+            color: #94a3b8;
+            background-color: var(--sena-dark-blue);
+            border-top: 1px solid var(--border-color);
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>⚙️ SENA Advanced Mechanical Workflows</h1>
+        <p>Technical English A1-A2 — Ordinal Numbers & Complex Sequences</p>
+         <p>By Cesar Peña, English Instructor</p>
+    </header>
+
+    <main>
+        <div class="selector-area">
+            <label for="workflow-select">Select Technical Procedure:</label>
+            <select id="workflow-select" onchange="loadWorkflow()">
+                <option value="cnc">1. CNC Machining & G-Code Workflow (6 Steps)</option>
+                <option value="measurement">2. Metrology Inspection & Vernier Scale (6 Steps)</option>
+                <option value="cad">3. CAD Modeling & Assembly Design (6 Steps)</option>
+                <option value="lathe">4. Manual Lathe Operation (6 Steps)</option>
+            </select>
+        </div>
+
+        <div class="instructions">
+            📌 <strong>Challenge Instructions:</strong> Drag the technical cards on the right and place them into the correct sequence slots (<strong>1st to 6th</strong>). Read the technical terms carefully before placing each step!
+        </div>
+
+        <div class="game-board">
+            <div class="panel">
+                <h2>Target Sequence <span>(1st to 6th)</span></h2>
+                <div class="slot-container" id="slot-container"></div>
+            </div>
+
+            <div class="panel">
+                <h2>Unordered Action Cards</h2>
+                <div class="draggable-list" id="card-pool" ondragover="allowDrop(event)" ondrop="dropToPool(event)"></div>
+            </div>
+        </div>
+
+        <div class="feedback" id="feedback-box"></div>
+
+        <div class="controls">
+            <button class="btn-check" onclick="checkAnswer()">Verify Sequence</button>
+            <button class="btn-reset" onclick="loadWorkflow()">Reset Cards</button>
+        </div>
+    </main>
+
+    <footer>
+        SENA - Centro de Formación Industrial | Desarrollo de Componentes Mecánicos
+    </footer>
+
+    <script>
+        const workflows = {
+            cnc: {
+                ordinals: ["1st", "2nd", "3rd", "4th", "5th", "6th"],
+                steps: [
+                    { id: "c1", text: "Analyze the engineering blueprint tolerances and material specs." },
+                    { id: "c2", text: "Generate toolpaths and export G-code using CAM software." },
+                    { id: "c3", text: "Clamp the raw steel block securely in the CNC machine vise." },
+                    { id: "c4", text: "Set work coordinate systems (WCS) and calibrate tool length offsets." },
+                    { id: "c5", text: "Execute dry-run simulation to prevent machine collision." },
+                    { id: "c6", text: "Press Cycle Start and monitor the coolant flow during cutting." }
+                ]
+            },
+            measurement: {
+                ordinals: ["1st", "2nd", "3rd", "4th", "5th", "6th"],
+                steps: [
+                    { id: "m1", text: "Clean the vernier caliper jaws and part surface with a lint-free cloth." },
+                    { id: "m2", text: "Verify zero-point alignment on the main Vernier scale." },
+                    { id: "m3", text: "Position the component perpendicular between the measuring jaws." },
+                    { id: "m4", text: "Tighten the lock screw gently to fix the measurement position." },
+                    { id: "m5", text: "Read main scale millimeters and align the nonio fractional fraction." },
+                    { id: "m6", text: "Log the final dimension value in the quality control worksheet." }
+                ]
+            },
+            cad: {
+                ordinals: ["1st", "2nd", "3rd", "4th", "5th", "6th"],
+                steps: [
+                    { id: "cd1", text: "Select the primary sketch plane (Front, Top, or Right) in CAD." },
+                    { id: "cd2", text: "Draw basic geometric profiles using lines, circles, and arcs." },
+                    { id: "cd3", text: "Apply geometric constraints and parametric dimensions." },
+                    { id: "cd4", text: "Extrude or revolve the profile to create a 3D solid body." },
+                    { id: "cd5", text: "Add engineering features like chamfers, fillets, and threads." },
+                    { id: "cd6", text: "Insert component into assembly file and define mechanical mates." }
+                ]
+            },
+            lathe: {
+                ordinals: ["1st", "2nd", "3rd", "4th", "5th", "6th"],
+                steps: [
+                    { id: "l1", text: "Put on required personal protective equipment (safety glasses & boots)." },
+                    { id: "l2", text: "Mount workpiece in three-jaw chuck and tighten with chuck key." },
+                    { id: "l3", text: "Install cutting tool in tool post aligned with lathe center point." },
+                    { id: "l4", text: "Select correct spindle speed (RPM) according to metal hardness." },
+                    { id: "l5", text: "Engage manual cross-slide feed to face the workpiece end." },
+                    { id: "l6", text: "Disengage feed, stop spindle rotation, and measure final diameter." }
+                ]
+            }
+        };
+
+        let currentWorkflow = 'cnc';
+
+        function shuffleArray(array) {
+            return [...array].sort(() => Math.random() - 0.5);
+        }
+
+        function loadWorkflow() {
+            currentWorkflow = document.getElementById('workflow-select').value;
+            const data = workflows[currentWorkflow];
+            
+            const slotContainer = document.getElementById('slot-container');
+            const cardPool = document.getElementById('card-pool');
+            const feedbackBox = document.getElementById('feedback-box');
+
+            slotContainer.innerHTML = '';
+            cardPool.innerHTML = '';
+            feedbackBox.className = 'feedback';
+            feedbackBox.style.display = 'none';
+
+            data.ordinals.forEach((ordinal, index) => {
+                const slot = document.createElement('div');
+                slot.className = 'slot';
+                slot.dataset.index = index;
+                slot.setAttribute('ondragover', 'allowDrop(event)');
+                slot.setAttribute('ondragleave', 'leaveDrop(event)');
+                slot.setAttribute('ondrop', 'dropToSlot(event)');
+
+                const badge = document.createElement('span');
+                badge.className = 'ordinal-badge';
+                badge.innerText = ordinal;
+
+                slot.appendChild(badge);
+                slotContainer.appendChild(slot);
+            });
+
+            const shuffledSteps = shuffleArray(data.steps);
+            shuffledSteps.forEach(step => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.id = step.id;
+                card.draggable = true;
+                card.innerText = step.text;
+                card.setAttribute('ondragstart', 'dragStart(event)');
+                
+                cardPool.appendChild(card);
+            });
+        }
+
+        function dragStart(e) {
+            e.dataTransfer.setData("text/plain", e.target.id);
+            e.target.classList.add('dragging');
+        }
+
+        function allowDrop(e) {
+            e.preventDefault();
+            const slot = e.target.closest('.slot') || e.target.closest('.draggable-list');
+            if (slot && slot.classList.contains('slot')) {
+                slot.classList.add('drag-over');
+            }
+        }
+
+        function leaveDrop(e) {
+            const slot = e.target.closest('.slot');
+            if (slot) {
+                slot.classList.remove('drag-over');
+            }
+        }
+
+        function dropToSlot(e) {
+            e.preventDefault();
+            const slot = e.target.closest('.slot');
+            slot.classList.remove('drag-over');
+            
+            const cardId = e.dataTransfer.getData("text/plain");
+            const card = document.getElementById(cardId);
+            if (!card) return;
+            card.classList.remove('dragging');
+
+            const existingCard = slot.querySelector('.card');
+            if (existingCard) {
+                document.getElementById('card-pool').appendChild(existingCard);
+            }
+
+            slot.appendChild(card);
+        }
+
+        function dropToPool(e) {
+            e.preventDefault();
+            const pool = document.getElementById('card-pool');
+            const cardId = e.dataTransfer.getData("text/plain");
+            const card = document.getElementById(cardId);
+            if (!card) return;
+            card.classList.remove('dragging');
+            pool.appendChild(card);
+        }
+
+        function checkAnswer() {
+            const data = workflows[currentWorkflow];
+            const slots = document.querySelectorAll('.slot');
+            const feedbackBox = document.getElementById('feedback-box');
+            let isAllCorrect = true;
+            let placedCardsCount = 0;
+
+            slots.forEach((slot, index) => {
+                const card = slot.querySelector('.card');
+                if (card) {
+                    placedCardsCount++;
+                    const expectedId = data.steps[index].id;
+                    if (card.id === expectedId) {
+                        card.style.borderColor = '#10b981';
+                        card.style.background = '#064e3b';
+                    } else {
+                        card.style.borderColor = '#ef4444';
+                        card.style.background = '#7f1d1d';
+                        isAllCorrect = false;
+                    }
+                } else {
+                    isAllCorrect = false;
+                }
+            });
+
+            if (placedCardsCount < 6) {
+                feedbackBox.innerText = "⚠️ Sequence incomplete! Please assign all 6 action cards to their respective ordinal slots.";
+                feedbackBox.className = "feedback incorrect";
+            } else if (isAllCorrect) {
+                feedbackBox.innerText = "🎉 Perfect Execution! You mastered this technical workflow using ordinal numbers.";
+                feedbackBox.className = "feedback correct";
+            } else {
+                feedbackBox.innerText = "❌ Incorrect sequence. Review highlighted red cards and re-order the workflow!";
+                feedbackBox.className = "feedback incorrect";
+            }
+        }
+
+        window.onload = loadWorkflow;
+    </script>
+</body>
+</html>
